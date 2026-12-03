@@ -1,0 +1,265 @@
+import java.util.Scanner;
+
+/**
+ * Program Konversi Bilangan Sistem Digital (Biner, Oktal, Heksadesimal)
+ * Project UTS Algoritma Pemrograman - Teknik Elektro
+ */
+public class Main {
+
+    // Konstanta batas dan daftar digit
+    static final int MAKS = 65535;
+    static final int MAKS_DATA = 10;
+    static final String DIGIT = "0123456789ABCDEF";
+
+    static Scanner input = new Scanner(System.in);
+
+    // Membaca bilangan desimal 0 - 65535
+    static int bacaBilangan(String pesan) {
+        while (true) {
+            System.out.print(pesan);
+            String teks = input.nextLine().trim();
+            try {
+                long n = Long.parseLong(teks);
+                if (n < 0) {
+                    System.out.println("[ERROR] Bilangan tidak boleh negatif. Coba lagi.");
+                } else if (n > MAKS) {
+                    System.out.println("[ERROR] Bilangan di luar batas (0 - " + MAKS + "). Coba lagi.");
+                } else {
+                    return (int) n;
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("[ERROR] Input harus berupa bilangan bulat. Coba lagi.");
+            }
+        }
+    }
+
+    // Membaca basis 2 - 16
+    static int bacaBasis() {
+        while (true) {
+            System.out.print("Masukkan basis tujuan (2-16)   : ");
+            String teks = input.nextLine().trim();
+            try {
+                int b = Integer.parseInt(teks);
+                if (b == 0) {
+                    System.out.println("[ERROR] Basis tidak boleh nol (pembagian dengan nol). Coba lagi.");
+                } else if (b < 0) {
+                    System.out.println("[ERROR] Basis tidak boleh negatif. Coba lagi.");
+                } else if (b < 2 || b > 16) {
+                    System.out.println("[ERROR] Basis harus antara 2 dan 16. Coba lagi.");
+                } else {
+                    return b;
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("[ERROR] Basis harus berupa bilangan bulat. Coba lagi.");
+            }
+        }
+    }
+
+    // Membaca jumlah data 1 - MAKS_DATA
+    static int bacaJumlah() {
+        while (true) {
+            System.out.print("Jumlah bilangan (1-" + MAKS_DATA + ")        : ");
+            String teks = input.nextLine().trim();
+            try {
+                int n = Integer.parseInt(teks);
+                if (n >= 1 && n <= MAKS_DATA) {
+                    return n;
+                }
+                System.out.println("[ERROR] Jumlah data di luar batas 1-" + MAKS_DATA + ". Coba lagi.");
+            } catch (NumberFormatException e) {
+                System.out.println("[ERROR] Jumlah harus berupa bilangan bulat. Coba lagi.");
+            }
+        }
+    }
+
+    // Mengubah bilangan desimal n ke basis tertentu
+    static String ubahBasis(int n, int basis, boolean tampilLangkah) {
+        if (n == 0) {
+            return "0";
+        }
+        String hasil = "";
+        while (n > 0) {
+            int sisa = n % basis;
+            if (tampilLangkah) {
+                System.out.printf("  %d : %d = %d sisa %d%n", n, basis, n / basis, sisa);
+            }
+            hasil = DIGIT.charAt(sisa) + hasil;
+            n = n / basis;
+        }
+        return hasil;
+    }
+
+    // Menghitung jumlah bit 1 pada string biner
+    static int hitungBit1(String biner) {
+        int jumlah = 0;
+        for (int i = 0; i < biner.length(); i++) {
+            if (biner.charAt(i) == '1') {
+                jumlah++;
+            }
+        }
+        return jumlah;
+    }
+
+    // Membaca string biner
+    static String bacaBiner() {
+        while (true) {
+            System.out.print("Masukkan bilangan biner (maks 16 digit): ");
+            String teks = input.nextLine().trim();
+            boolean valid = true;
+            if (teks.isEmpty() || teks.length() > 16) {
+                System.out.println("[ERROR] Panjang biner harus 1 - 16 digit. Coba lagi.");
+                continue;
+            }
+            for (int i = 0; i < teks.length(); i++) {
+                char c = teks.charAt(i);
+                if (c != '0' && c != '1') {
+                    valid = false;
+                }
+            }
+            if (valid) {
+                return teks;
+            }
+            System.out.println("[ERROR] Digit biner hanya boleh 0 dan 1. Coba lagi.");
+        }
+    }
+
+    // Membaca string heksadesimal
+    static String bacaHeksa() {
+        while (true) {
+            System.out.print("Masukkan bilangan heksa (maks 4 karakter): ");
+            String teks = input.nextLine().trim().toUpperCase();
+            if (teks.isEmpty() || teks.length() > 4) {
+                System.out.println("[ERROR] Panjang heksa harus 1 - 4 karakter. Coba lagi.");
+                continue;
+            }
+            boolean valid = true;
+            for (int i = 0; i < teks.length(); i++) {
+                if (DIGIT.indexOf(teks.charAt(i)) < 0) {
+                    valid = false;
+                }
+            }
+            if (valid) {
+                return teks;
+            }
+            System.out.println("[ERROR] Karakter heksa hanya boleh 0-9 dan A-F. Coba lagi.");
+        }
+    }
+
+    static void tampilkanMenu() {
+        System.out.println("====================================");
+        System.out.println("   KONVERSI BILANGAN SISTEM DIGITAL");
+        System.out.println("====================================");
+        System.out.println("1. Desimal -> Biner, Oktal, Heksa");
+        System.out.println("2. Biner -> Desimal");
+        System.out.println("3. Heksa -> Desimal");
+        System.out.println("4. Konversi beberapa bilangan ke basis pilihan");
+        System.out.println("5. Cek paritas");
+        System.out.println("6. Informasi program");
+        System.out.println("7. Keluar");
+        System.out.print("Pilih menu: ");
+    }
+
+    // Menu 1
+    static void desimalKeLain() {
+        int n = bacaBilangan("Masukkan bilangan desimal (0-" + MAKS + "): ");
+        System.out.println("Langkah ke biner (basis 2):");
+        String biner = ubahBasis(n, 2, true);
+        System.out.println("Langkah ke oktal (basis 8):");
+        String oktal = ubahBasis(n, 8, true);
+        System.out.println("Langkah ke heksa (basis 16):");
+        String heksa = ubahBasis(n, 16, true);
+        int bit = biner.length();
+        int byteUkuran = (bit + 7) / 8;
+        System.out.println("------------------------------------");
+        System.out.println("Desimal : " + n);
+        System.out.println("Biner   : " + biner + " (" + bit + " bit)");
+        System.out.println("Oktal   : " + oktal);
+        System.out.println("Heksa   : " + heksa);
+        System.out.println("Ukuran  : " + byteUkuran + " byte");
+    }
+
+    // Menu 2
+    static void binerKeDesimal() {
+        String biner = bacaBiner();
+        int hasil = 0;
+        int bobot = 1;
+        for (int i = biner.length() - 1; i >= 0; i--) {
+            int digit = biner.charAt(i) - '0';
+            hasil = hasil + digit * bobot;
+            bobot = bobot * 2;
+        }
+        System.out.println("Biner " + biner + " = " + hasil + " desimal (" + biner.length() + " bit)");
+    }
+
+    // Menu 3
+    static void heksaKeDesimal() {
+        String heksa = bacaHeksa();
+        int hasil = 0;
+        int bobot = 1;
+        for (int i = heksa.length() - 1; i >= 0; i--) {
+            int nilai = DIGIT.indexOf(heksa.charAt(i));
+            hasil = hasil + nilai * bobot;
+            bobot = bobot * 16;
+        }
+        System.out.println("Heksa " + heksa + " = " + hasil + " desimal");
+    }
+
+    // Menu 4
+    static void konversiBanyak() {
+        int basis = bacaBasis();
+        int jumlah = bacaJumlah();
+        for (int i = 1; i <= jumlah; i++) {
+            int n = bacaBilangan("Bilangan desimal ke-" + i + "          : ");
+            System.out.println("  " + n + " (desimal) = " + ubahBasis(n, basis, false) + " (basis " + basis + ")");
+        }
+    }
+
+    // Menu 5
+    static void cekParitas() {
+        int n = bacaBilangan("Masukkan bilangan desimal (0-" + MAKS + "): ");
+        String biner = ubahBasis(n, 2, false);
+        int jumlah = hitungBit1(biner);
+        System.out.println("Biner      : " + biner + " (" + biner.length() + " bit)");
+        System.out.println("Jumlah bit 1: " + jumlah);
+        if (jumlah % 2 == 0) {
+            System.out.println("Paritas    : GENAP");
+        } else {
+            System.out.println("Paritas    : GANJIL");
+        }
+    }
+
+    static void infoProgram() {
+        System.out.println("Program : Konversi Bilangan Sistem Digital");
+        System.out.println("Fitur   : desimal, biner, oktal, heksa, basis 2-16, paritas");
+        System.out.println("Batas   : bilangan 0 - " + MAKS + " (16 bit)");
+        System.out.println("Bahasa  : Java");
+    }
+
+    public static void main(String[] args) {
+        int pilihan = 0;
+        do {
+            tampilkanMenu();
+            try {
+                pilihan = Integer.parseInt(input.nextLine().trim());
+            } catch (NumberFormatException e) {
+                pilihan = -1;
+            }
+
+            switch (pilihan) {
+                case 1: desimalKeLain(); break;
+                case 2: binerKeDesimal(); break;
+                case 3: heksaKeDesimal(); break;
+                case 4: konversiBanyak(); break;
+                case 5: cekParitas(); break;
+                case 6: infoProgram(); break;
+                case 7: System.out.println("Program selesai. Terima kasih."); break;
+                default: System.out.println("[ERROR] Pilihan menu tidak valid (pilih 1-7).");
+            }
+
+            if (pilihan != 7) {
+                System.out.print("\nTekan Enter untuk kembali ke menu utama...");
+                input.nextLine();
+            }
+        } while (pilihan != 7);
+    }
+}
